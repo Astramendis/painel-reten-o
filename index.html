@@ -6,23 +6,25 @@
   <title>Painel de Retenção — Fila Inteligente</title>
   <style>
     :root {
-      --bg: #0f172a;
-      --surface: #1e293b;
-      --card: #263349;
-      --text: #f8fafc;
-      --muted: #94a3b8;
+      /* Paleta Verde Oliva */
+      --bg: #1b2116;
+      --surface: #242c1d;
+      --card: #2e3825;
+      --text: #f5f7f2;
+      --muted: #aeb8a2;
+      --border: #3f4b34;
+      --accent: #6b8e23;
+
       --red: #ef4444;
-      --red-bg: rgba(239, 68, 68, 0.14);
+      --red-bg: rgba(239, 68, 68, 0.16);
       --yellow: #f59e0b;
-      --yellow-bg: rgba(245, 158, 11, 0.14);
+      --yellow-bg: rgba(245, 158, 11, 0.15);
       --green: #10b981;
       --green-bg: rgba(16, 185, 129, 0.14);
       --purple: #8b5cf6;
-      --purple-bg: rgba(139, 92, 246, 0.14);
+      --purple-bg: rgba(139, 92, 246, 0.16);
       --amber: #d97706;
-      --amber-bg: rgba(217, 119, 6, 0.14);
-      --accent: #3b82f6;
-      --border: #334155;
+      --amber-bg: rgba(217, 119, 6, 0.15);
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
     body { background: var(--bg); color: var(--text); padding: 20px; }
@@ -37,10 +39,10 @@
       padding: 8px 12px; border-radius: 8px; font-size: 0.88rem;
     }
     button { cursor: pointer; font-weight: 600; transition: 0.15s; }
-    button:hover { border-color: #64748b; }
-    button.primary { background: var(--accent); border-color: var(--accent); }
+    button:hover { border-color: #849970; }
+    button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
     button.primary:hover { filter: brightness(1.1); }
-    button.report-btn { background: #4f46e5; border-color: #4f46e5; }
+    button.report-btn { background: #4d6628; border-color: #6b8e23; color: #fff; }
     button.reabrir-btn { background: rgba(245, 158, 11, 0.2); border-color: rgba(245, 158, 11, 0.5); color: #fde68a; }
     .board { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; align-items: start; }
     @media (max-width: 1280px) { .board { grid-template-columns: repeat(2, 1fr); } }
@@ -53,25 +55,35 @@
     .col-urgente .col-header { border-color: var(--red); color: #fca5a5; }
     .col-atencao .col-header { border-color: var(--yellow); color: #fcd34d; }
     .col-emdia .col-header { border-color: var(--green); color: #6ee7b7; }
-    .col-distrato .col-header { border-color: var(--purple); color: #c4b5fd; }
-    .badge { padding: 2px 8px; border-radius: 999px; font-size: 0.78rem; background: var(--bg); }
-    .sub-block { margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px dashed var(--border); }
-    .sub-block:last-child { margin-bottom: 0; padding-bottom: 0; border-bottom: none; }
-    .sub-title {
-      display: flex; justify-content: space-between; align-items: center;
-      font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.4px;
-      padding: 6px 8px; border-radius: 7px; margin-bottom: 8px;
+    .col-distrato .col-header { border-color: #9ab973; color: #d9e8c5; }
+    .badge { padding: 2px 8px; border-radius: 999px; font-size: 0.78rem; background: var(--bg); color: var(--text); }
+
+    /* Menu Comprimido (Acordeão) na coluna Encerrados */
+    details.sub-accordion {
+      margin-bottom: 10px; border-radius: 8px; border: 1px solid var(--border);
+      background: rgba(27, 33, 22, 0.45); overflow: hidden;
     }
-    .sub-distrato { background: rgba(139, 92, 246, 0.16); color: #ddd6fe; border: 1px solid rgba(139, 92, 246, 0.35); }
-    .sub-finalizado { background: rgba(245, 158, 11, 0.15); color: #fde68a; border: 1px solid rgba(245, 158, 11, 0.35); }
+    details.sub-accordion:last-child { margin-bottom: 0; }
+    details.sub-accordion summary {
+      list-style: none; cursor: pointer; display: flex; justify-content: space-between; align-items: center;
+      font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.4px;
+      padding: 9px 10px; user-select: none;
+    }
+    details.sub-accordion summary::-webkit-details-marker { display: none; }
+    details.sub-accordion summary .chevron { transition: transform 0.2s ease; display: inline-block; margin-right: 6px; }
+    details.sub-accordion[open] summary .chevron { transform: rotate(90deg); }
+    details.sub-distrato summary { background: rgba(139, 92, 246, 0.16); color: #ddd6fe; }
+    details.sub-finalizado summary { background: rgba(245, 158, 11, 0.15); color: #fde68a; }
+    .accordion-body { padding: 10px 8px 2px 8px; border-top: 1px solid var(--border); }
+
     .card {
       background: var(--card); border-radius: 10px; padding: 12px; margin-bottom: 10px;
-      border-left: 4px solid var(--border); box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+      border-left: 4px solid var(--border); box-shadow: 0 2px 6px rgba(0,0,0,0.25);
     }
     .col-urgente .card { border-left-color: var(--red); background: linear-gradient(90deg, var(--red-bg), var(--card) 35%); }
     .col-atencao .card { border-left-color: var(--yellow); background: linear-gradient(90deg, var(--yellow-bg), var(--card) 35%); }
     .col-emdia .card { border-left-color: var(--green); }
-    .card-distrato { border-left-color: var(--purple) !important; background: linear-gradient(90deg, var(--purple-bg), var(--card) 35%) !important; opacity: 0.9; }
+    .card-distrato { border-left-color: var(--purple) !important; background: linear-gradient(90deg, var(--purple-bg), var(--card) 35%) !important; opacity: 0.92; }
     .card-finalizado { border-left-color: var(--yellow) !important; background: linear-gradient(90deg, var(--amber-bg), var(--card) 35%) !important; }
     .card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 8px; }
     .client-name { font-weight: 700; font-size: 0.92rem; line-height: 1.25; }
@@ -85,26 +97,26 @@
       font-size: 0.7rem; font-weight: 700; padding: 2px 6px; border-radius: 4px;
       text-transform: uppercase; letter-spacing: 0.3px;
     }
-    .tag-desig { background: rgba(148, 163, 184, 0.22); color: #e2e8f0; border: 1px solid rgba(148, 163, 184, 0.4); }
+    .tag-desig { background: rgba(174, 184, 162, 0.22); color: #edf2e6; border: 1px solid rgba(174, 184, 162, 0.4); }
     .tag-desig-ouvidoria { background: rgba(192, 132, 252, 0.2); color: #e9d5ff; border: 1px solid rgba(192, 132, 252, 0.45); }
     .tag-desig-reclame { background: rgba(134, 239, 172, 0.2); color: #bbf7d0; border: 1px solid rgba(134, 239, 172, 0.45); }
     .tag-desig-risco { background: rgba(248, 113, 113, 0.22); color: #fecaca; border: 1px solid rgba(248, 113, 113, 0.45); }
     .tag-desig-pipa { background: rgba(250, 204, 21, 0.22); color: #fef08a; border: 1px solid rgba(250, 204, 21, 0.45); }
     .tag-desig-bo { background: rgba(71, 85, 105, 0.45); color: #f1f5f9; border: 1px solid rgba(148, 163, 184, 0.45); }
-    .tag-contrato { background: rgba(59, 130, 246, 0.18); color: #93c5fd; border: 1px solid rgba(59, 130, 246, 0.35); }
+    .tag-contrato { background: rgba(107, 142, 35, 0.28); color: #d9f99d; border: 1px solid rgba(132, 204, 22, 0.45); }
     .tag-status { background: rgba(16, 185, 129, 0.18); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.35); }
     .tag-canc-sim { background: rgba(239, 68, 68, 0.22); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.45); }
-    .tag-canc-nao { background: rgba(148, 163, 184, 0.16); color: #cbd5e1; border: 1px solid rgba(148, 163, 184, 0.3); }
+    .tag-canc-nao { background: rgba(174, 184, 162, 0.16); color: #dce3d3; border: 1px solid rgba(174, 184, 162, 0.3); }
     .meta { font-size: 0.8rem; color: var(--muted); display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; align-items: center; }
-    .wpp-link { color: #4ade80; text-decoration: none; font-weight: 600; }
+    .wpp-link { color: #86efac; text-decoration: none; font-weight: 600; }
     .protocols { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 8px; }
     .proto-chip {
       background: var(--bg); border: 1px solid var(--border); padding: 3px 7px;
       border-radius: 6px; font-size: 0.75rem; cursor: pointer; display: inline-flex; align-items: center; gap: 4px;
     }
-    .proto-chip:hover { border-color: var(--accent); }
+    .proto-chip:hover { border-color: #9ab973; }
     .obs-preview {
-      font-size: 0.8rem; color: #cbd5e1; background: rgba(15,23,42,0.55);
+      font-size: 0.8rem; color: #e2e8dc; background: rgba(20, 26, 16, 0.6);
       padding: 8px; border-radius: 6px; margin-bottom: 10px; max-height: 62px; overflow: hidden; white-space: pre-line;
     }
     .card-actions { display: flex; gap: 6px; }
@@ -132,35 +144,35 @@
       background: var(--bg); border: 1px solid var(--border); border-radius: 8px;
       padding: 7px 10px; cursor: pointer; min-height: 36px; font-size: 0.82rem;
     }
-    .multi-trigger:hover { border-color: var(--accent); }
+    .multi-trigger:hover { border-color: #9ab973; }
     .multi-chips { display: flex; flex-wrap: wrap; gap: 4px; flex: 1; }
     .mini-chip {
-      background: rgba(59, 130, 246, 0.2); border: 1px solid rgba(59, 130, 246, 0.45);
-      color: #dbeafe; padding: 1px 6px; border-radius: 4px; font-size: 0.7rem; font-weight: 600;
+      background: rgba(107, 142, 35, 0.28); border: 1px solid rgba(132, 204, 22, 0.45);
+      color: #ecfccb; padding: 1px 6px; border-radius: 4px; font-size: 0.7rem; font-weight: 600;
     }
     .multi-placeholder { color: var(--muted); font-size: 0.78rem; }
     .floating-menu {
-      position: fixed; z-index: 120; background: #172033; border: 1px solid #475569;
-      border-radius: 10px; padding: 10px; width: 260px; box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+      position: fixed; z-index: 120; background: #1e2618; border: 1px solid #5c6e49;
+      border-radius: 10px; padding: 10px; width: 260px; box-shadow: 0 12px 32px rgba(0, 0, 0, 0.6);
       display: none; flex-direction: column; gap: 8px;
     }
     .floating-menu-header {
       display: flex; justify-content: space-between; align-items: center;
-      font-size: 0.76rem; font-weight: 700; color: #93c5fd; padding-bottom: 6px; border-bottom: 1px solid var(--border);
+      font-size: 0.76rem; font-weight: 700; color: #d9f99d; padding-bottom: 6px; border-bottom: 1px solid var(--border);
     }
     .floating-options { display: flex; flex-direction: column; gap: 4px; max-height: 210px; overflow-y: auto; }
     .floating-option {
       display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-radius: 6px;
-      cursor: pointer; font-size: 0.82rem; background: rgba(15, 23, 42, 0.45);
+      cursor: pointer; font-size: 0.82rem; background: rgba(20, 26, 16, 0.55);
     }
-    .floating-option:hover { background: rgba(59, 130, 246, 0.18); }
+    .floating-option:hover { background: rgba(107, 142, 35, 0.25); }
     .floating-option input[type="checkbox"] { width: auto; accent-color: var(--accent); cursor: pointer; }
     .floating-custom { display: flex; gap: 6px; padding-top: 6px; border-top: 1px solid var(--border); }
     .floating-custom input { padding: 5px 8px; font-size: 0.78rem; }
     .floating-custom button { padding: 5px 10px; font-size: 0.76rem; }
     .history-box, .report-box {
       background: var(--bg); border: 1px solid var(--border); border-radius: 8px;
-      padding: 10px; max-height: 240px; overflow-y: auto; font-size: 0.82rem; white-space: pre-line; color: #e2e8f0;
+      padding: 10px; max-height: 240px; overflow-y: auto; font-size: 0.82rem; white-space: pre-line; color: #edf2e6;
     }
     .toast {
       position: fixed; bottom: 20px; right: 20px; background: var(--green); color: #000;
@@ -192,6 +204,7 @@
       <option value="EM ANDAMENTO">Em Andamento</option>
       <option value="SEM CONTATO">Sem Contato</option>
       <option value="DISTRATO">Distrato</option>
+      <option value="TERMO DE CONCLUSÃO">Termo de Conclusão</option>
       <option value="FINALIZADO">Finalizado</option>
       <option value="SOLUCIONADO">Solucionado</option>
     </select>
@@ -249,21 +262,21 @@
   <div class="column col-distrato">
     <div class="col-header">📁 Encerrados <span class="badge" id="count-encerrados">0</span></div>
 
-    <div class="sub-block">
-      <div class="sub-title sub-distrato">
-        <span>🚫 Distrato (Encerrado)</span>
+    <details class="sub-accordion sub-distrato" id="acc-distrato">
+      <summary>
+        <span><span class="chevron">▶</span>🚫 Distrato / Conclusão</span>
         <span class="badge" id="count-sub-distrato">0</span>
-      </div>
-      <div id="list-distrato"></div>
-    </div>
+      </summary>
+      <div class="accordion-body" id="list-distrato"></div>
+    </details>
 
-    <div class="sub-block">
-      <div class="sub-title sub-finalizado">
-        <span>⏳ Finalizado / EXTJ (Pode Retornar)</span>
+    <details class="sub-accordion sub-finalizado" id="acc-finalizado">
+      <summary>
+        <span><span class="chevron">▶</span>⏳ Finalizado / EXTJ (Pode Retornar)</span>
         <span class="badge" id="count-sub-finalizado">0</span>
-      </div>
-      <div id="list-finalizado"></div>
-    </div>
+      </summary>
+      <div class="accordion-body" id="list-finalizado"></div>
+    </details>
   </div>
 </div>
 
@@ -445,7 +458,7 @@
         </select>
       </div>
     </div>
-    <div id="relResumo" style="font-size:0.84rem;color:#93c5fd;font-weight:600;"></div>
+    <div id="relResumo" style="font-size:0.84rem;color:#d9f99d;font-weight:600;"></div>
     <div class="report-box" id="relTexto"></div>
     <div style="display:flex;justify-content:flex-end;gap:8px;">
       <button onclick="fecharModais()">Fechar</button>
@@ -464,7 +477,7 @@
   const OPCOES_POR_TIPO = {
     designado: ['RETENÇÃO', 'OUVIDORIA', 'RECLAME AQUI', 'CBK', 'PROCON', 'PROCESSO', 'PIPA', 'B.O'],
     contrato: ['VEÍCULO', 'IMÓVEL', 'EMPRÉSTIMO'],
-    situacao: ['PROTOCOLADO', 'EM ANDAMENTO', 'SEM CONTATO', 'DISTRATO', 'FINALIZADO EXTJ', 'SOLUCIONADO']
+    situacao: ['PROTOCOLADO', 'EM ANDAMENTO', 'SEM CONTATO', 'DISTRATO', 'TERMO DE CONCLUSÃO', 'FINALIZADO EXTJ', 'SOLUCIONADO']
   };
 
   let clientes = [];
@@ -473,6 +486,14 @@
   let menuAtivo = { inputId: null, categoria: null };
 
   document.addEventListener('click', () => fecharMenuFlutuante());
+
+  function normalizar(valor) {
+    return String(valor || '')
+      .trim()
+      .toUpperCase()
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '');
+  }
 
   function mostrarToast(msg, erro = false) {
     const t = document.getElementById('toast');
@@ -592,10 +613,18 @@
     return Math.max(0, Math.floor((agora - ultimo) / (1000 * 60 * 60 * 24)));
   }
 
-  // Classifica encerramento em 'DISTRATO' (definitivo) ou 'FINALIZADO' (pode retornar)
-  function tipoEncerramento(status) {
-    const s = String(status || '').toUpperCase();
-    if (s.includes('DISTRATO') || s.includes('SOLUCIONADO')) return 'DISTRATO';
+  // Classifica encerramento em 'DISTRATO' (Distrato, Termo de Conclusão, Solucionado) ou 'FINALIZADO' (pode retornar)
+  function tipoEncerramento(status, designado) {
+    const s = normalizar(status);
+    const d = normalizar(designado);
+    if (
+      s.includes('DISTRATO') ||
+      s.includes('SOLUCIONADO') ||
+      s.includes('TERMO DE CONCLUSAO') ||
+      d.includes('TERMO DE CONCLUSAO')
+    ) {
+      return 'DISTRATO';
+    }
     if (s.includes('FINALIZADO')) return 'FINALIZADO';
     return null;
   }
@@ -681,10 +710,10 @@
   }
 
   function renderizar() {
-    const busca = document.getElementById('busca').value.toLowerCase();
+    const busca = document.getElementById('busca').value.trim().toLowerCase();
     const filtroCons = document.getElementById('filtroConsultor').value.toUpperCase();
     const filtroCont = document.getElementById('filtroContrato').value.toUpperCase();
-    const filtroSit = document.getElementById('filtroSituacao').value.toUpperCase();
+    const filtroSit = normalizar(document.getElementById('filtroSituacao').value);
     const filtroDesig = document.getElementById('filtroDesignado').value.toUpperCase();
     const filtroTextoDesigAdm = document.getElementById('filtroDesigAdm').value.trim().toLowerCase();
 
@@ -696,12 +725,12 @@
       const desigStr = String(c.designado || '').toLowerCase();
       const admStr = String(c.consultor || '').toLowerCase();
       const contratoStr = String(c.tipoContrato || '').toUpperCase();
-      const situacaoStr = String(c.status || '').toUpperCase();
+      const situacaoNorm = normalizar(c.status);
 
-      const matchTexto = nomeStr.includes(busca) || protoStr.includes(busca) || desigStr.includes(busca) || situacaoStr.toLowerCase().includes(busca);
+      const matchTexto = nomeStr.includes(busca) || protoStr.includes(busca) || desigStr.includes(busca) || String(c.status || '').toLowerCase().includes(busca);
       const matchCons = filtroCons === 'TODOS' || admStr.includes(filtroCons.toLowerCase());
       const matchCont = filtroCont === 'TODOS' || contratoStr.includes(filtroCont);
-      const matchSit = filtroSit === 'TODAS' || situacaoStr.includes(filtroSit);
+      const matchSit = filtroSit === 'TODAS' || situacaoNorm.includes(filtroSit);
       const matchDesig = filtroDesig === 'TODAS' || desigStr.includes(filtroDesig.toLowerCase());
       const matchDesigAdm = !filtroTextoDesigAdm || desigStr.includes(filtroTextoDesigAdm) || admStr.includes(filtroTextoDesigAdm);
 
@@ -710,7 +739,7 @@
       const dias = calcularDias(c.dataAtualizacao);
       c._dias = dias;
 
-      const enc = tipoEncerramento(c.status);
+      const enc = tipoEncerramento(c.status, c.designado);
       if (enc === 'DISTRATO') {
         listas.distrato.push(c);
       } else if (enc === 'FINALIZADO') {
@@ -734,6 +763,11 @@
     document.getElementById('count-sub-distrato').textContent = listas.distrato.length;
     document.getElementById('count-sub-finalizado').textContent = listas.finalizado.length;
 
+    // Expande o menu comprimido automaticamente apenas se o usuário estiver buscando ou filtrando encerrados
+    const filtrandoEncerrado = busca.length > 0 || filtroSit === 'DISTRATO' || filtroSit === 'TERMO DE CONCLUSAO' || filtroSit === 'FINALIZADO' || filtroSit === 'SOLUCIONADO';
+    document.getElementById('acc-distrato').open = filtrandoEncerrado && listas.distrato.length > 0;
+    document.getElementById('acc-finalizado').open = filtrandoEncerrado && listas.finalizado.length > 0;
+
     renderColuna('list-urgente', 'count-urgente', listas.urgente, 'pill-red', null);
     renderColuna('list-atencao', 'count-atencao', listas.atencao, 'pill-yellow', null);
     renderColuna('list-emdia', 'count-emdia', listas.emdia, 'pill-green', null);
@@ -744,6 +778,12 @@
   function renderColuna(elId, countId, items, pillClass, modoEncerrado) {
     if (countId) document.getElementById(countId).textContent = items.length;
     const container = document.getElementById(elId);
+
+    if (modoEncerrado && items.length === 0) {
+      container.innerHTML = `<div style="font-size:0.78rem;color:var(--muted);padding:4px 2px 10px 2px;">Nenhum registro nesta categoria.</div>`;
+      return;
+    }
+
     container.innerHTML = items.map(c => {
       const wpp = formatarWhatsApp(c.telefone);
       const protos = c.protocolo
@@ -901,18 +941,17 @@
     atuados.sort((a, b) => new Date(b.dataAtualizacao) - new Date(a.dataAtualizacao));
     ultimoRelatorioDados = atuados;
 
-    const totalDistratos = atuados.filter(c => tipoEncerramento(c.status) === 'DISTRATO').length;
-    const totalFinalizados = atuados.filter(c => tipoEncerramento(c.status) === 'FINALIZADO').length;
+    const totalDistratos = atuados.filter(c => tipoEncerramento(c.status, c.designado) === 'DISTRATO').length;
+    const totalFinalizados = atuados.filter(c => tipoEncerramento(c.status, c.designado) === 'FINALIZADO').length;
 
     document.getElementById('relResumo').textContent =
-      `Atuados: ${atuados.length} | Distratos: ${totalDistratos} | Finalizados: ${totalFinalizados}`;
+      `Atuados: ${atuados.length} | Distratos/Conclusões: ${totalDistratos} | Finalizados: ${totalFinalizados}`;
 
     if (atuados.length === 0) {
       document.getElementById('relTexto').textContent = 'Nenhuma atuação registrada no período.';
       return;
     }
 
-    // Formato enxuto: 1 linha por cliente
     const linhas = atuados.map(c => {
       const dtFmt = new Date(c.dataAtualizacao).toLocaleDateString('pt-BR');
       const canc = String(c.cancelamento || '').trim().toUpperCase() === 'SIM' ? ' • Cancel.: SIM' : '';
