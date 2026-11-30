@@ -204,7 +204,7 @@
       <option value="EM ANDAMENTO">Em Andamento</option>
       <option value="SEM CONTATO">Sem Contato</option>
       <option value="DISTRATO">Distrato</option>
-      <option value="TERMO DE CONCLUSÃO">Termo de Conclusão</option>
+      <option value="TERMO DE FINALIZAÇÃO">Termo de Finalização</option>
       <option value="FINALIZADO">Finalizado</option>
       <option value="SOLUCIONADO">Solucionado</option>
     </select>
@@ -264,7 +264,7 @@
 
     <details class="sub-accordion sub-distrato" id="acc-distrato">
       <summary>
-        <span><span class="chevron">▶</span>🚫 Distrato / Conclusão</span>
+        <span><span class="chevron">▶</span>🚫 Distrato / Termo de Finalização</span>
         <span class="badge" id="count-sub-distrato">0</span>
       </summary>
       <div class="accordion-body" id="list-distrato"></div>
@@ -472,12 +472,12 @@
 
 <script>
   // COLE AQUI A URL DO WEB APP GERADA NO GOOGLE APPS SCRIPT
-  const API_URL = 'https://script.google.com/macros/s/AKfycbwb_szhBrMRiBefC4cRPM6hjmyHczTc7WBtza2ogDQrxA4IJZlFe4NHTkvyMS3xAZUf/exec';
+  const API_URL = 'SUA_URL_DO_APPS_SCRIPT_AQUI';
 
   const OPCOES_POR_TIPO = {
     designado: ['RETENÇÃO', 'OUVIDORIA', 'RECLAME AQUI', 'CBK', 'PROCON', 'PROCESSO', 'PIPA', 'B.O'],
     contrato: ['VEÍCULO', 'IMÓVEL', 'EMPRÉSTIMO'],
-    situacao: ['PROTOCOLADO', 'EM ANDAMENTO', 'SEM CONTATO', 'DISTRATO', 'TERMO DE CONCLUSÃO', 'FINALIZADO EXTJ', 'SOLUCIONADO']
+    situacao: ['PROTOCOLADO', 'EM ANDAMENTO', 'SEM CONTATO', 'DISTRATO', 'TERMO DE FINALIZAÇÃO', 'FINALIZADO EXTJ', 'SOLUCIONADO']
   };
 
   let clientes = [];
@@ -613,15 +613,15 @@
     return Math.max(0, Math.floor((agora - ultimo) / (1000 * 60 * 60 * 24)));
   }
 
-  // Classifica encerramento em 'DISTRATO' (Distrato, Termo de Conclusão, Solucionado) ou 'FINALIZADO' (pode retornar)
+  // Classifica encerramento em 'DISTRATO' (Distrato, Termo de Finalização, Solucionado) ou 'FINALIZADO' (pode retornar)
   function tipoEncerramento(status, designado) {
     const s = normalizar(status);
     const d = normalizar(designado);
     if (
       s.includes('DISTRATO') ||
       s.includes('SOLUCIONADO') ||
-      s.includes('TERMO DE CONCLUSAO') ||
-      d.includes('TERMO DE CONCLUSAO')
+      s.includes('TERMO DE FINALIZACAO') ||
+      d.includes('TERMO DE FINALIZACAO')
     ) {
       return 'DISTRATO';
     }
@@ -763,8 +763,7 @@
     document.getElementById('count-sub-distrato').textContent = listas.distrato.length;
     document.getElementById('count-sub-finalizado').textContent = listas.finalizado.length;
 
-    // Expande o menu comprimido automaticamente apenas se o usuário estiver buscando ou filtrando encerrados
-    const filtrandoEncerrado = busca.length > 0 || filtroSit === 'DISTRATO' || filtroSit === 'TERMO DE CONCLUSAO' || filtroSit === 'FINALIZADO' || filtroSit === 'SOLUCIONADO';
+    const filtrandoEncerrado = busca.length > 0 || filtroSit === 'DISTRATO' || filtroSit === 'TERMO DE FINALIZACAO' || filtroSit === 'FINALIZADO' || filtroSit === 'SOLUCIONADO';
     document.getElementById('acc-distrato').open = filtrandoEncerrado && listas.distrato.length > 0;
     document.getElementById('acc-finalizado').open = filtrandoEncerrado && listas.finalizado.length > 0;
 
@@ -945,7 +944,7 @@
     const totalFinalizados = atuados.filter(c => tipoEncerramento(c.status, c.designado) === 'FINALIZADO').length;
 
     document.getElementById('relResumo').textContent =
-      `Atuados: ${atuados.length} | Distratos/Conclusões: ${totalDistratos} | Finalizados: ${totalFinalizados}`;
+      `Atuados: ${atuados.length} | Distratos/Termos: ${totalDistratos} | Finalizados: ${totalFinalizados}`;
 
     if (atuados.length === 0) {
       document.getElementById('relTexto').textContent = 'Nenhuma atuação registrada no período.';
