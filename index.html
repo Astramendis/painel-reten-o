@@ -213,6 +213,7 @@
       <option value="TODOS">Todos Consultores</option>
       <option value="Nícolas">Nícolas</option>
       <option value="FILIPE">Filipe</option>
+      <option value="BRUNO">Bruno</option>
     </select>
 
     <select id="filtroDesignado" onchange="renderizar()" title="Filtrar por Designação (Coluna B)">
@@ -343,6 +344,7 @@
         <select id="novoConsultor">
           <option value="Nícolas">Nícolas</option>
           <option value="FILIPE">Filipe</option>
+          <option value="BRUNO">Bruno</option>
         </select>
       </div>
     </div>
@@ -404,6 +406,7 @@
         <select id="editConsultor">
           <option value="Nícolas">Nícolas</option>
           <option value="FILIPE">Filipe</option>
+          <option value="BRUNO">Bruno</option>
         </select>
       </div>
       <div>
@@ -452,9 +455,10 @@
       <div>
         <label>Consultor</label>
         <select id="relConsultor" onchange="gerarRelatorioSemanal()">
-          <option value="TODOS">Todos (Nícolas + Filipe)</option>
+          <option value="TODOS">Todos (Nícolas + Filipe + Bruno)</option>
           <option value="Nícolas">Nícolas</option>
           <option value="FILIPE">Filipe</option>
+          <option value="BRUNO">Bruno</option>
         </select>
       </div>
     </div>
@@ -472,7 +476,7 @@
 
 <script>
   // COLE AQUI A URL DO WEB APP GERADA NO GOOGLE APPS SCRIPT
-  const API_URL = 'https://script.google.com/macros/s/AKfycbwb_szhBrMRiBefC4cRPM6hjmyHczTc7WBtza2ogDQrxA4IJZlFe4NHTkvyMS3xAZUf/exec';
+  const API_URL = 'SUA_URL_DO_APPS_SCRIPT_AQUI';
 
   const OPCOES_POR_TIPO = {
     designado: ['RETENÇÃO', 'OUVIDORIA', 'RECLAME AQUI', 'CBK', 'PROCON', 'PROCESSO', 'PIPA', 'B.O'],
@@ -493,6 +497,13 @@
       .toUpperCase()
       .normalize('NFD')
       .replace(/[\u0300-\u036f]/g, '');
+  }
+
+  function resolverConsultorSelect(valorConsultor) {
+    const c = normalizar(valorConsultor);
+    if (c.includes('BRUNO')) return 'BRUNO';
+    if (c.includes('FILIPE')) return 'FILIPE';
+    return 'Nícolas';
   }
 
   function mostrarToast(msg, erro = false) {
@@ -613,7 +624,6 @@
     return Math.max(0, Math.floor((agora - ultimo) / (1000 * 60 * 60 * 24)));
   }
 
-  // Classifica encerramento em 'DISTRATO' (Distrato, Termo de Finalização, Solucionado) ou 'FINALIZADO' (pode retornar)
   function tipoEncerramento(status, designado) {
     const s = normalizar(status);
     const d = normalizar(designado);
@@ -711,11 +721,11 @@
 
   function renderizar() {
     const busca = document.getElementById('busca').value.trim().toLowerCase();
-    const filtroCons = document.getElementById('filtroConsultor').value.toUpperCase();
+    const filtroCons = normalizar(document.getElementById('filtroConsultor').value);
     const filtroCont = document.getElementById('filtroContrato').value.toUpperCase();
     const filtroSit = normalizar(document.getElementById('filtroSituacao').value);
     const filtroDesig = document.getElementById('filtroDesignado').value.toUpperCase();
-    const filtroTextoDesigAdm = document.getElementById('filtroDesigAdm').value.trim().toLowerCase();
+    const filtroTextoDesigAdm = normalizar(document.getElementById('filtroDesigAdm').value);
 
     const listas = { urgente: [], atencao: [], emdia: [], distrato: [], finalizado: [] };
 
@@ -723,16 +733,16 @@
       const nomeStr = String(c.nome || '').toLowerCase();
       const protoStr = String(c.protocolo || '').toLowerCase();
       const desigStr = String(c.designado || '').toLowerCase();
-      const admStr = String(c.consultor || '').toLowerCase();
+      const admNorm = normalizar(c.consultor);
       const contratoStr = String(c.tipoContrato || '').toUpperCase();
       const situacaoNorm = normalizar(c.status);
 
       const matchTexto = nomeStr.includes(busca) || protoStr.includes(busca) || desigStr.includes(busca) || String(c.status || '').toLowerCase().includes(busca);
-      const matchCons = filtroCons === 'TODOS' || admStr.includes(filtroCons.toLowerCase());
+      const matchCons = filtroCons === 'TODOS' || admNorm.includes(filtroCons);
       const matchCont = filtroCont === 'TODOS' || contratoStr.includes(filtroCont);
       const matchSit = filtroSit === 'TODAS' || situacaoNorm.includes(filtroSit);
       const matchDesig = filtroDesig === 'TODAS' || desigStr.includes(filtroDesig.toLowerCase());
-      const matchDesigAdm = !filtroTextoDesigAdm || desigStr.includes(filtroTextoDesigAdm) || admStr.includes(filtroTextoDesigAdm);
+      const matchDesigAdm = !filtroTextoDesigAdm || normalizar(c.designado).includes(filtroTextoDesigAdm) || admNorm.includes(filtroTextoDesigAdm);
 
       if (!matchTexto || !matchCons || !matchCont || !matchSit || !matchDesig || !matchDesigAdm) return;
 
@@ -872,8 +882,7 @@
     document.getElementById('editRelato').value = '';
     document.getElementById('editHistorico').textContent = c.observacao || 'Nenhum histórico anterior.';
 
-    const selCons = document.getElementById('editConsultor');
-    selCons.value = String(c.consultor || '').toUpperCase().includes('FILIPE') ? 'FILIPE' : 'Nícolas';
+    document.getElementById('editConsultor').value = resolverConsultorSelect(c.consultor);
 
     const now = new Date();
     now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
@@ -891,7 +900,7 @@
       tipoContrato: c.tipoContrato || 'VEÍCULO',
       status: 'EM ANDAMENTO',
       cancelamento: String(c.cancelamento || '').trim().toUpperCase() === 'SIM' ? 'SIM' : 'NÃO',
-      consultor: c.consultor || 'Nícolas',
+      consultor: resolverConsultorSelect(c.consultor),
       telefone: c.telefone || '',
       protocolo: c.protocolo || '',
       relato: 'Cliente retornado da situação Finalizado/EXTJ para acompanhamento na fila.',
@@ -921,7 +930,7 @@
   function gerarRelatorioSemanal() {
     const iniStr = document.getElementById('relInicio').value;
     const fimStr = document.getElementById('relFim').value;
-    const consFiltro = document.getElementById('relConsultor').value.toUpperCase();
+    const consFiltro = normalizar(document.getElementById('relConsultor').value);
 
     if (!iniStr || !fimStr) return;
 
@@ -933,7 +942,7 @@
       const dt = new Date(c.dataAtualizacao);
       if (isNaN(dt.getTime())) return false;
       const matchData = dt >= dtIni && dt <= dtFim;
-      const matchCons = consFiltro === 'TODOS' || String(c.consultor || '').toUpperCase().includes(consFiltro);
+      const matchCons = consFiltro === 'TODOS' || normalizar(c.consultor).includes(consFiltro);
       return matchData && matchCons;
     });
 
