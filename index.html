@@ -211,7 +211,7 @@
 
     <select id="filtroConsultor" onchange="renderizar()" title="Filtrar por Consultor / ADM (Coluna H)">
       <option value="TODOS">Todos Consultores</option>
-      <option value="Nícolas">Nícolas</option>
+      <option value="Luiza">Luiza</option>
       <option value="FILIPE">Filipe</option>
       <option value="BRUNO">Bruno</option>
     </select>
@@ -342,7 +342,7 @@
       <div>
         <label>Consultor</label>
         <select id="novoConsultor">
-          <option value="Nícolas">Nícolas</option>
+          <option value="Luiza">Luiza</option>
           <option value="FILIPE">Filipe</option>
           <option value="BRUNO">Bruno</option>
         </select>
@@ -404,7 +404,7 @@
       <div>
         <label>Consultor Responsável (Coluna H)</label>
         <select id="editConsultor">
-          <option value="Nícolas">Nícolas</option>
+          <option value="Luiza">Luiza</option>
           <option value="FILIPE">Filipe</option>
           <option value="BRUNO">Bruno</option>
         </select>
@@ -455,8 +455,8 @@
       <div>
         <label>Consultor</label>
         <select id="relConsultor" onchange="gerarRelatorioSemanal()">
-          <option value="TODOS">Todos (Nícolas + Filipe + Bruno)</option>
-          <option value="Nícolas">Nícolas</option>
+          <option value="TODOS">Todos (Luiza + Filipe + Bruno)</option>
+          <option value="Luiza">Luiza</option>
           <option value="FILIPE">Filipe</option>
           <option value="BRUNO">Bruno</option>
         </select>
@@ -476,7 +476,7 @@
 
 <script>
   // COLE AQUI A URL DO WEB APP GERADA NO GOOGLE APPS SCRIPT
-  const API_URL = 'SUA_URL_DO_APPS_SCRIPT_AQUI';
+  const API_URL = 'https://script.google.com/macros/s/AKfycbwb_szhBrMRiBefC4cRPM6hjmyHczTc7WBtza2ogDQrxA4IJZlFe4NHTkvyMS3xAZUf/exec';
 
   const OPCOES_POR_TIPO = {
     designado: ['RETENÇÃO', 'OUVIDORIA', 'RECLAME AQUI', 'CBK', 'PROCON', 'PROCESSO', 'PIPA', 'B.O'],
@@ -503,7 +503,7 @@
     const c = normalizar(valorConsultor);
     if (c.includes('BRUNO')) return 'BRUNO';
     if (c.includes('FILIPE')) return 'FILIPE';
-    return 'Nícolas';
+    return 'Luiza';
   }
 
   function mostrarToast(msg, erro = false) {
